@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Practice Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 30px;
+            background: #f4f7ff;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 500px;
+            margin: auto;
+        }
+        .history-box {
+            background: #eef2ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: #4a62ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        li { margin-bottom: 8px; }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h2 id="username">Welcome!</h2>
+
+    <h3>Your Practice History:</h3>
+    <div class="history-box">
+        <ul id="practiceList">
+            <li>Loading...</li>
+        </ul>
+    </div>
+
+    <h3>Practice Something:</h3>
+    <input id="codeTitle" placeholder="Enter topic you practiced" style="width:100%; padding:10px;">
+    <button onclick="savePractice()">Save Practice</button>
+</div>
+
+<script>
+async function loadDashboard() {
+    const email = localStorage.getItem("userEmail");
+
+    if (!email) {
+        alert("Please login first!");
+        window.location.href = "/login";
+        return;
+    }
+
+    const res = await fetch("/get-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+    });
+
+    const data = await res.json();
+    console.log(data);
+
+    if (!data.success) return alert(data.message);
+
+    document.getElementById("username").innerText = "Welcome, " + data.name + "!";
+
+    const list = document.getElementById("practiceList");
+    list.innerHTML = "";
+
+    if (data.history.length === 0) {
+        list.innerHTML = "<li>No practice done yet.</li>";
+    } else {
+        data.history.forEach(item => {
+            list.innerHTML += `<li>${item.codeTitle} — <small>${new Date(item.date).toLocaleString()}</small></li>`;
+        });
+    }
+}
+
+async function savePractice() {
+    const email = localStorage.getItem("userEmail");
+    const title = document.getElementById("codeTitle").value;
+
+    if (!title) return alert("Enter something!");
+
+    const res = await fetch("/practice/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, codeTitle: title })
+    });
+
+    const data = await res.json();
+
+    alert(data.message);
+    window.location.reload();
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

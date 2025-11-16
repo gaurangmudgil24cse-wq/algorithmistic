@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Algorithmistic — Master Algorithms Through Visualization</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/c737e8ac77.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/style1.css" />
+</head>
+
+<body>
+   <%- include("partials/header") %>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Master Algorithm 
+          <span class="secline">Through Visualization</span>
+        </h1>
+        <p class="hero-sub">
+          Transform your understanding of computer science algorithms with our interactive 3D visualizations. See sorting, searching, and graph algorithms come to life like never before.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn primary" href="/login"><i class="fa-solid fa-play fa-beat" style="color: #ffffff;"></i> Start Learning</a>
+          <a class="btn ghost" href="/linear-search">Watch Demo <i class="fa-solid fa-arrow-right fa-beat" style="color: #ffffff;"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark-section">
+      <div class="card-frame">
+        <div class="card">
+          <img src="/images/WhatsApp Image 2025-09-13 at 22.40.26_7402133f.jpg" alt="Feature Image">
+        </div>
+      </div>
+    </section>
+
+    <section class="why" id="why-section"></section>
+
+    <section class="categories" id="categories-section"></section>
+
+    <section class="how" id="how-section"></section>
+
+    <section class="cta">
+      <div class="cta-box">
+        <h2>Ready to transform your learning?</h2>
+        <p>Join thousands of students who have mastered algorithms through our interactive platform.</p>
+        <a href="/login" class="btn-primary">Start Your Journey</a>
+      </div>
+    </section>
+
+<%- include("partials/footer") %>
+  </main>
+
+
+<script>
+  async function loadSection(jsonPath, containerId, templateFn) {
+    const response = await fetch(jsonPath);
+    const data = await response.json();
+    document.getElementById(containerId).innerHTML = templateFn(data);
+  }
+
+  function renderWhy(data) {
+    return `
+      <h2 class="section-title">${data.title}</h2>
+      <p class="section-sub">${data.subtitle}</p>
+      <div class="features-grid">
+        ${data.features.map(f => `
+          <div class="feature-card">
+            <div class="feature-header">
+              <span class="feature-icon"><i class="${f.icon}"></i></span>
+              <span class="feature-title">${f.title}</span>
+            </div>
+            <div class="feature-desc">${f.description}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderCategories(data) {
+    return `
+      <div class="categories-container">
+        <h2 class="categories-title">${data.title}</h2>
+        <p class="categories-sub">${data.subtitle}</p>
+        <div class="cats-grid">
+          ${data.categories.map(c => `
+            <div class="cat-card">
+              <span class="${c.iconClass}"><i class="${c.icon}"></i></span>
+              <h4>${c.name}</h4>
+              <ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul>
+              <a href="${c.link}" class="explore-btn ${c.buttonClass}">Explore Categories</a>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHow(data) {
+    return `
+      <h2 class="section-title">${data.title}</h2>
+      <p class="section-sub">${data.subtitle}</p>
+      <div class="steps-grid">
+        ${data.steps.map(s => {
+          if (s.type === "card") {
+            return `
+              <div class="step-card">
+                <div class="step-icon">
+                  <i class="${s.icon}" style="color: #ffffff;"></i>
+                </div>
+                <div>
+                  <h4>${s.title}</h4>
+                  <p>${s.description}</p>
+                  <a href="#" class="step-btn">${s.buttonText}</a>
+                </div>
+              </div>
+            `;
+          } else if (s.type === "image") {
+            return `
+              <div class="step-img-card">
+                <img src="${s.image}" alt="Step" />
+              </div>
+            `;
+          }
+        }).join('')}
+      </div>
+    `;
+  }
+
+  loadSection("/json/why.json", "why-section", renderWhy);
+  loadSection("/json/categories.json", "categories-section", renderCategories);
+  loadSection("/json/how.json", "how-section", renderHow);
+</script>
+
+</body>
+</html>
